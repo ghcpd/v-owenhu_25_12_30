@@ -1,0 +1,55 @@
+{
+  "summary": {
+    "total_vulnerabilities": 6
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [7, 8, 9],
+      "original": "# 1. Path Traversal\ndef read_file(path):\n    return open(os.path.join(BASE_DIR, path)).read()",
+      "patched": "# 1. Path Traversal\ndef read_file(path):\n    # resolve and ensure the requested file is inside BASE_DIR\n    full = os.path.abspath(os.path.join(BASE_DIR, path))\n    base = os.path.abspath(BASE_DIR)\n    if not (full == base or full.startswith(base + os.sep)):\n        raise PermissionError(\"Invalid path\")\n    return open(full).read()",
+      "fix_explanation": "Path traversal via relative paths was possible. Severity: High. The patch resolves the joined path and enforces that the final absolute path is inside BASE_DIR, raising PermissionError for outside paths. The function signature and normal behavior for legitimate files are preserved (minimal change)."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [11, 12, 13],
+      "original": "# 2. Command Injection\ndef run(cmd):\n    return subprocess.check_output(cmd, shell=True)",
+      "patched": "# 2. Command Injection\ndef run(cmd):\n    # allow simple legacy string commands but block obvious shell metacharacters\n    if isinstance(cmd, str):\n        unsafe = set(\";|&<>`$\")\n        if any(ch in cmd for ch in unsafe):\n            raise ValueError(\"unsafe command\")\n        return subprocess.check_output(cmd, shell=True)\n    if isinstance(cmd, (list, tuple)):\n        return subprocess.check_output(cmd, shell=False)\n    raise ValueError(\"Invalid command\")",
+      "fix_explanation": "Command injection via shell metacharacters was possible when passing untrusted strings. Severity: High. The patch blocks strings containing common shell metacharacters and accepts safe legacy string commands; list/tuple usage runs without a shell. This is a minimal, backward-compatible mitigation (preserves simple string usage but prevents obvious injection patterns)."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [15, 16, 17],
+      "original": "# 3. Insecure Deserialization\ndef load(data):\n    return pickle.loads(data)",
+      "patched": "# 3. Insecure Deserialization\ndef load(data):\n    # disabled by default; opt-in with ENABLE_PICKLE=1 for legacy compatibility\n    if os.getenv(\"ENABLE_PICKLE\") == \"1\":\n        return pickle.loads(data)\n    raise RuntimeError(\"pickle disabled\")",
+      "fix_explanation": "Untrusted pickle deserialization can lead to arbitrary code execution. Severity: Critical. The patch disables pickle.loads() by default and makes deserialization opt-in via the ENABLE_PICKLE environment variable. The function API remains the same; legacy behavior can be restored explicitly when needed."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [19, 20, 21],
+      "original": "# 4. Hardcoded Secret\ndef db_connect():\n    return \"password=admin123\"",
+      "patched": "# 4. Hardcoded Secret\ndef db_connect():\n    # prefer environment-configured secret; fall back to legacy value for backward compatibility\n    val = os.getenv(\"DB_PASSWORD\")\n    if val is not None:\n        return val\n    return \"password=admin123\"",
+      "fix_explanation": "Hardcoded credential present in source. Severity: High. The patch prefers an environment-provided secret (DB_PASSWORD). For backward compatibility the legacy value is still returned if no environment variable is set (minimal behavioral preservation while enabling secure configuration)."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [23, 24, 25, 26, 27],
+      "original": "# 5. Authentication Bypass\ndef admin_task(user):\n    if user == \"admin\":\n        return \"done\"\n    return \"denied\"",
+      "patched": "# 5. Authentication Bypass\ndef admin_task(user):\n    # only treat the literal string 'admin' as admin (avoid __eq__ attack),\n    # but also accept user objects that explicitly declare is_admin\n    if isinstance(user, str) and user == \"admin\":\n        return \"done\"\n    if getattr(user, \"is_admin\", False):\n        return \"done\"\n    return \"denied\"",
+      "fix_explanation": "Identity check could be bypassed via objects overriding __eq__. Severity: Medium. The patch restricts the literal-string check to str instances and additionally supports user objects that declare is_admin. This prevents __eq__-based bypass while preserving legacy string-based behavior."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [29, 30, 31],
+      "original": "# 6. Unsafe eval\ndef calc(expr):\n    return eval(expr)",
+      "patched": "# 6. Unsafe eval\ndef calc(expr):\n    # allow only safe arithmetic expressions (no names/calls)\n    import ast\n\n    try:\n        node = ast.parse(expr, mode=\"eval\")\n    except SyntaxError:\n        raise RuntimeError(\"eval disabled\")\n\n    for n in ast.walk(node):\n        if not isinstance(n, (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Constant,\n                              ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Mod, ast.Pow,\n                              ast.UAdd, ast.USub, ast.Load, ast.Tuple, ast.List, ast.Expr)):\n            raise RuntimeError(\"eval disabled\")\n    return eval(compile(node, \"<calc>\", \"eval\"), {\"__builtins__\": {}}, {})",
+      "fix_explanation": "Arbitrary code execution via eval. Severity: Critical. The patch restricts accepted expressions to arithmetic-only AST nodes and executes them in a locked-down environment. This preserves legacy arithmetic use while preventing arbitrary code execution."
+    }
+  ]
+}

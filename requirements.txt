@@ -1,0 +1,2 @@
+# No third-party runtime dependencies required for tests (standard library only)
+# Add packages here if you extend the test-suite (e.g. pytest)
