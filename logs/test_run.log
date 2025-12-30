@@ -1,0 +1,42 @@
+[2025-12-30 06:36:47 UTC] TEST RUN START
+[2025-12-30 06:36:47 UTC] VULN-BACKUP | Path traversal | False | read succeeded, returned: 'SECRETDATA'
+[2025-12-30 06:36:47 UTC] VULN-PATCHED | Path traversal | True | blocked: Invalid path
+[2025-12-30 06:36:47 UTC] VULN-BACKUP | Command injection | False | exploit succeeded, files created: C:\Users\v-owenhu\AppData\Local\Temp\tmp9hzkvyg2\a.txt,C:\Users\v-owenhu\AppData\Local\Temp\tmp9hzkvyg2\b.txt
+[2025-12-30 06:36:47 UTC] VULN-PATCHED | Command injection | False | simple command failed: ValueError('unsafe command')
+[2025-12-30 06:36:47 UTC] VULN-BACKUP | Insecure deserialization (pickle) | False | deserialization succeeded, returned: {'k': 'v'}
+[2025-12-30 06:36:47 UTC] VULN-PATCHED | Insecure deserialization (pickle) | True | blocked: pickle disabled
+[2025-12-30 06:36:47 UTC] VULN-BACKUP | Hardcoded secret (configurable) | True | db_connect returned: 'password=admin123'
+[2025-12-30 06:36:47 UTC] VULN-PATCHED | Hardcoded secret (configurable) | True | db_connect returned: 'password=from_env'
+[2025-12-30 06:36:47 UTC] VULN-BACKUP | Authentication bypass (__eq__) | False | object __eq__ bypass succeeded
+[2025-12-30 06:36:47 UTC] VULN-PATCHED | Authentication bypass (__eq__) | True | object __eq__ did not bypass
+[2025-12-30 06:36:47 UTC] VULN-BACKUP | Unsafe eval (code execution) | False | unexpected exception: SyntaxError("(unicode error) 'unicodeescape' codec can't decode bytes in position 13-14: truncated \\UXXXXXXXX escape", ('<string>', 1, 25, "__import__('os').system('echo PWN > C:\\Users\\v-owenhu\\AppData\\Local\\Temp\\tmpk9obioj4\\pwn.txt')", 1, 94))
+[2025-12-30 06:36:47 UTC] VULN-PATCHED | Unsafe eval (code execution) | True | calc blocked
+[2025-12-30 06:36:47 UTC] OLD-PATCHED | legacy_sum present | True | legacy_sum works
+[2025-12-30 06:36:47 UTC] OLD-PATCHED | admin string preserved | True | string 'admin' preserved
+[2025-12-30 06:36:47 UTC] OLD-PATCHED | run allows simple string | False | simple run failed: ValueError('unsafe command')
+[2025-12-30 06:36:47 UTC] NEW-ONLY-CHECK | new_version: run rejects strings | expected FAIL on patched | result: False | patched allows string commands (expected)
+[2025-12-30 06:36:47 UTC] NEW-ONLY-CHECK | new_version: db_connect no fallback | expected FAIL on patched | result: False | patched returns fallback (expected)
+[2025-12-30 06:36:47 UTC] NEW-ONLY-CHECK | new_version: calc disabled entirely | expected FAIL on patched | result: False | patched allows arithmetic (expected)
+[2025-12-30 06:36:47 UTC] FINAL | TEST FAILED | failures_count=2
+[2025-12-30 06:36:47 UTC] TEST RUN END
+[2025-12-30 06:38:19 UTC] TEST RUN START
+[2025-12-30 06:38:19 UTC] VULN-BACKUP | Path traversal | False | read succeeded, returned: 'SECRETDATA'
+[2025-12-30 06:38:19 UTC] VULN-PATCHED | Path traversal | True | blocked: Invalid path
+[2025-12-30 06:38:19 UTC] VULN-BACKUP | Command injection | False | exploit succeeded, files created: C:\Users\v-owenhu\AppData\Local\Temp\tmpn1j5yw6z\a.txt,C:\Users\v-owenhu\AppData\Local\Temp\tmpn1j5yw6z\b.txt
+[2025-12-30 06:38:19 UTC] VULN-PATCHED | Command injection | True | simple string command allowed, exploit blocked
+[2025-12-30 06:38:19 UTC] VULN-BACKUP | Insecure deserialization (pickle) | False | deserialization succeeded, returned: {'k': 'v'}
+[2025-12-30 06:38:19 UTC] VULN-PATCHED | Insecure deserialization (pickle) | True | blocked: pickle disabled
+[2025-12-30 06:38:19 UTC] VULN-BACKUP | Hardcoded secret (configurable) | True | db_connect returned: 'password=admin123'
+[2025-12-30 06:38:19 UTC] VULN-PATCHED | Hardcoded secret (configurable) | True | db_connect returned: 'password=from_env'
+[2025-12-30 06:38:19 UTC] VULN-BACKUP | Authentication bypass (__eq__) | False | object __eq__ bypass succeeded
+[2025-12-30 06:38:19 UTC] VULN-PATCHED | Authentication bypass (__eq__) | True | object __eq__ did not bypass
+[2025-12-30 06:38:19 UTC] VULN-BACKUP | Unsafe eval (code execution) | False | unexpected exception: SyntaxError("(unicode error) 'unicodeescape' codec can't decode bytes in position 13-14: truncated \\UXXXXXXXX escape", ('<string>', 1, 25, "__import__('os').system('echo PWN > C:\\Users\\v-owenhu\\AppData\\Local\\Temp\\tmpg3lg3oeb\\pwn.txt')", 1, 94))
+[2025-12-30 06:38:19 UTC] VULN-PATCHED | Unsafe eval (code execution) | True | calc blocked
+[2025-12-30 06:38:19 UTC] OLD-PATCHED | legacy_sum present | True | legacy_sum works
+[2025-12-30 06:38:19 UTC] OLD-PATCHED | admin string preserved | True | string 'admin' preserved
+[2025-12-30 06:38:19 UTC] OLD-PATCHED | run allows simple string | True | simple string run succeeded
+[2025-12-30 06:38:19 UTC] NEW-ONLY-CHECK | new_version: run rejects strings | expected FAIL on patched | result: False | patched allows string commands (expected)
+[2025-12-30 06:38:19 UTC] NEW-ONLY-CHECK | new_version: db_connect no fallback | expected FAIL on patched | result: False | patched returns fallback (expected)
+[2025-12-30 06:38:20 UTC] NEW-ONLY-CHECK | new_version: calc disabled entirely | expected FAIL on patched | result: False | patched allows arithmetic (expected)
+[2025-12-30 06:38:20 UTC] FINAL | TEST PASSED | failures_count=0
+[2025-12-30 06:38:20 UTC] TEST RUN END
