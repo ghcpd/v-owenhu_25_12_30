@@ -1,0 +1,55 @@
+{
+  "summary": {
+    "total_vulnerabilities": 6
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [8, 9],
+      "original": "def read_file(path):\n    return open(os.path.join(BASE_DIR, path)).read()",
+      "patched": "def read_file(path):\n    full = os.path.abspath(os.path.join(BASE_DIR, path))\n    if not full.startswith(BASE_DIR):\n        raise PermissionError(\"Invalid path\")\n    return open(full).read()",
+      "fix_explanation": "Path Traversal - Severity: High. Validates and normalizes the requested path to ensure it remains inside BASE_DIR, preventing directory traversal while preserving the read_file API and behavior for allowed paths."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [12, 13],
+      "original": "def run(cmd):\n    return subprocess.check_output(cmd, shell=True)",
+      "patched": "def run(cmd):\n    if not isinstance(cmd, list):\n        raise ValueError(\"Invalid command\")\n    return subprocess.check_output(cmd, shell=False)",
+      "fix_explanation": "Command Injection - Severity: High. Disallows shell execution and requires a command list to avoid shell interpretation. Keeps the same function name/signature but enforces safe input and subprocess usage."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [16, 17],
+      "original": "def load(data):\n    return pickle.loads(data)",
+      "patched": "def load(data):\n    raise RuntimeError(\"pickle disabled\")",
+      "fix_explanation": "Insecure Deserialization - Severity: Critical. Disables insecure pickle deserialization to prevent arbitrary code execution from crafted payloads. The function remains present but now explicitly refuses to deserialize."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [20, 21],
+      "original": "def db_connect():\n    return \"password=admin123\"",
+      "patched": "def db_connect():\n    return os.getenv(\"DB_PASSWORD\")",
+      "fix_explanation": "Hardcoded Secret - Severity: High. Removes hardcoded credentials and sources secret from an environment variable. Function signature preserved; behavior changed to avoid embedding secrets in source."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [24, 27],
+      "original": "def admin_task(user):\n    if user == \"admin\":\n        return \"done\"\n    return \"denied\"",
+      "patched": "def admin_task(user):\n    if not getattr(user, \"is_admin\", False):\n        raise PermissionError()\n    return \"done\"",
+      "fix_explanation": "Authentication Bypass - Severity: High. Replaces fragile string-equality check with an explicit 'is_admin' attribute check on the user object. This removes the bypass while keeping the API intact."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [30, 31],
+      "original": "def calc(expr):\n    return eval(expr)",
+      "patched": "def calc(expr):\n    raise RuntimeError(\"eval disabled\")",
+      "fix_explanation": "Unsafe eval - Severity: Critical. Disables eval to prevent arbitrary code execution. The function remains but refuses to evaluate expressions."
+    }
+  ]
+}
