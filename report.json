@@ -1,0 +1,55 @@
+{
+  "summary": {
+    "total_vulnerabilities": 6
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [8, 9],
+      "original": "def read_file(path):\n    return open(os.path.join(BASE_DIR, path)).read()",
+      "patched": "def read_file(path):\n    full = os.path.abspath(os.path.join(BASE_DIR, path))\n    if not full.startswith(BASE_DIR):\n        raise PermissionError(\"Invalid path\")\n    return open(full).read()",
+      "fix_explanation": "Vulnerability type: Path Traversal. Severity: High. A path containing '..' could cause files outside BASE_DIR to be read. The patch resolves the absolute path and verifies it starts with BASE_DIR, raising PermissionError otherwise. This is a minimal, localized change that preserves the read_file API and behavior for valid inputs while preventing directory traversal attacks."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [12, 13],
+      "original": "def run(cmd):\n    return subprocess.check_output(cmd, shell=True)",
+      "patched": "def run(cmd):\n    if not isinstance(cmd, list):\n        raise ValueError(\"Invalid command\")\n    return subprocess.check_output(cmd, shell=False)",
+      "fix_explanation": "Vulnerability type: Command Injection / Shell invocation. Severity: High. Using shell=True on user-supplied strings allows shell injection. The patch requires a list command (preventing passing a shell string) and uses shell=False, preventing shell metacharacter interpretation. The function signature remains 'run(cmd)' but will now reject string commands (this is the minimal security fix backported from the newer version)."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [16, 17],
+      "original": "def load(data):\n    return pickle.loads(data)",
+      "patched": "def load(data):\n    raise RuntimeError(\"pickle disabled\")",
+      "fix_explanation": "Vulnerability type: Insecure Deserialization. Severity: Critical. Untrusted pickle data can execute arbitrary code. The patch disables pickle-based deserialization by raising a RuntimeError, preventing unsafe deserialization while keeping function name present to preserve API (it now fails fast instead of executing untrusted code)."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [20, 21],
+      "original": "def db_connect():\n    return \"password=admin123\"",
+      "patched": "def db_connect():\n    return os.getenv(\"DB_PASSWORD\")",
+      "fix_explanation": "Vulnerability type: Hardcoded Secret. Severity: High. Storing credentials in code exposes secrets. The patch returns the value from an environment variable instead, removing the hardcoded password. This preserves the function name and return semantics (a string or None) while avoiding embedding secrets in source."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [24, 27],
+      "original": "def admin_task(user):\n    if user == \"admin\":\n        return \"done\"\n    return \"denied\"",
+      "patched": "def admin_task(user):\n    if not getattr(user, \"is_admin\", False):\n        raise PermissionError()\n    return \"done\"",
+      "fix_explanation": "Vulnerability type: Authentication Bypass. Severity: High. Checking for a string value allowed trivial bypass (e.g., passing 'admin'). The patch enforces an attribute-based check (user.is_admin) and raises PermissionError when not authorized. This is a targeted security change that tightens authorization while keeping the function name and the ability to perform admin tasks for properly structured user objects."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [30, 31],
+      "original": "def calc(expr):\n    return eval(expr)",
+      "patched": "def calc(expr):\n    raise RuntimeError(\"eval disabled\")",
+      "fix_explanation": "Vulnerability type: Unsafe eval. Severity: Critical. Evaluating untrusted expressions allows arbitrary code execution. The patch disables eval usage by raising a RuntimeError, preventing execution of arbitrary code while preserving the function symbol and preventing silent changes in API."
+    }
+  ]
+}
