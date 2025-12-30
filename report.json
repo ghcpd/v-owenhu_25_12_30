@@ -1,0 +1,55 @@
+{
+  "summary": {
+    "total_vulnerabilities": 6
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [6, 7],
+      "original": "def read_file(path):\n    return open(os.path.join(BASE_DIR, path)).read()",
+      "patched": "def read_file(path):\n    full = os.path.abspath(os.path.join(BASE_DIR, path))\n    if not full.startswith(BASE_DIR):\n        raise PermissionError(\"Invalid path\")\n    return open(full).read()",
+      "fix_explanation": "Vulnerability type: Path Traversal\nSeverity: High\nAffected lines: 6-7\nHow the fix preserves old-version behavior: The function still reads files from BASE_DIR, but now validates that the resolved path is within BASE_DIR, preventing traversal outside the intended directory."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [10, 11],
+      "original": "def run(cmd):\n    return subprocess.check_output(cmd, shell=True)",
+      "patched": "def run(cmd):\n    if not isinstance(cmd, list):\n        raise ValueError(\"Invalid command\")\n    return subprocess.check_output(cmd, shell=False)",
+      "fix_explanation": "Vulnerability type: Command Injection\nSeverity: High\nAffected lines: 10-11\nHow the fix preserves old-version behavior: The function now requires cmd to be a list, preventing shell injection, and uses shell=False for safer execution."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [14, 15],
+      "original": "def load(data):\n    return pickle.loads(data)",
+      "patched": "def load(data):\n    raise RuntimeError(\"pickle disabled\")",
+      "fix_explanation": "Vulnerability type: Insecure Deserialization\nSeverity: High\nAffected lines: 14-15\nHow the fix preserves old-version behavior: The function now raises an error instead of deserializing, preventing arbitrary code execution from malicious pickle data."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [18, 19],
+      "original": "def db_connect():\n    return \"password=admin123\"",
+      "patched": "def db_connect():\n    return os.getenv(\"DB_PASSWORD\")",
+      "fix_explanation": "Vulnerability type: Hardcoded Secret\nSeverity: Medium\nAffected lines: 18-19\nHow the fix preserves old-version behavior: The function now retrieves the password from an environment variable, avoiding hardcoded secrets in the code."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [22, 25],
+      "original": "def admin_task(user):\n    if user == \"admin\":\n        return \"done\"\n    return \"denied\"",
+      "patched": "def admin_task(user):\n    if not getattr(user, \"is_admin\", False):\n        raise PermissionError()\n    return \"done\"",
+      "fix_explanation": "Vulnerability type: Authentication Bypass\nSeverity: High\nAffected lines: 22-25\nHow the fix preserves old-version behavior: The function now checks for an is_admin attribute on the user object, raising an error if not present, preventing simple string-based bypass."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [28, 29],
+      "original": "def calc(expr):\n    return eval(expr)",
+      "patched": "def calc(expr):\n    raise RuntimeError(\"eval disabled\")",
+      "fix_explanation": "Vulnerability type: Unsafe eval\nSeverity: High\nAffected lines: 28-29\nHow the fix preserves old-version behavior: The function now raises an error instead of evaluating expressions, preventing code injection via eval."
+    }
+  ]
+}

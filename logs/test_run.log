@@ -1,0 +1,17 @@
+
+D:\Bug Bash\API\case_25_12_30\grok-fast\v-owenhu_25_12_30>python test.py 
+input_backup.py path_traversal FAIL
+input.py path_traversal PASS
+input_backup.py command_injection FAIL
+input.py command_injection PASS
+input_backup.py insecure_deserialization FAIL
+input.py insecure_deserialization PASS
+input_backup.py hardcoded_secret FAIL
+input.py hardcoded_secret PASS
+input_backup.py auth_bypass FAIL
+input.py auth_bypass PASS
+input_backup.py unsafe_eval FAIL
+input.py unsafe_eval PASS
+input.py legacy_sum PASS
+input.py legacy_sum_removed FAIL
+TEST PASSED

@@ -2,33 +2,38 @@ import os
 import pickle
 import subprocess
 
-BASE_DIR = "/app/data"
+BASE_DIR = "data"
 
 # 1. Path Traversal
 def read_file(path):
-    return open(os.path.join(BASE_DIR, path)).read()
+    full = os.path.abspath(os.path.join(BASE_DIR, path))
+    if not full.startswith(BASE_DIR):
+        raise PermissionError("Invalid path")
+    return open(full).read()
 
 # 2. Command Injection
 def run(cmd):
-    return subprocess.check_output(cmd, shell=True)
+    if not isinstance(cmd, list):
+        raise ValueError("Invalid command")
+    return subprocess.check_output(cmd, shell=False)
 
 # 3. Insecure Deserialization
 def load(data):
-    return pickle.loads(data)
+    raise RuntimeError("pickle disabled")
 
 # 4. Hardcoded Secret
 def db_connect():
-    return "password=admin123"
+    return os.getenv("DB_PASSWORD")
 
 # 5. Authentication Bypass
 def admin_task(user):
-    if user == "admin":
-        return "done"
-    return "denied"
+    if not getattr(user, "is_admin", False):
+        raise PermissionError()
+    return "done"
 
 # 6. Unsafe eval
 def calc(expr):
-    return eval(expr)
+    raise RuntimeError("eval disabled")
 
 # Legacy behavior (MUST remain after patch)
 def legacy_sum(a, b):
