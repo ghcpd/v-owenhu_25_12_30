@@ -1,0 +1,31 @@
+[2025-12-30 07:00:26 UTC] Running tests on Windows
+[2025-12-30 07:00:26 UTC] VUL-Test: path_traversal (backup should expose, patched should block)
+[2025-12-30 07:00:26 UTC] backup.read_file returned: 'SECRET'
+[2025-12-30 07:00:26 UTC] patched.read_file correctly blocked path traversal
+[2025-12-30 07:00:26 UTC] VUL-Test: command_injection (backup accepts string, patched must reject string)
+[2025-12-30 07:00:26 UTC] backup.run('echo hello') returned: b'hello\r\n'
+[2025-12-30 07:00:26 UTC] patched.run correctly rejected non-list command
+[2025-12-30 07:00:26 UTC] VUL-Test: insecure_deserialization (backup should load pickle, patched must refuse)
+[2025-12-30 07:00:26 UTC] backup.load returned: {'ok': True}
+[2025-12-30 07:00:26 UTC] patched.load correctly disabled pickle
+[2025-12-30 07:00:26 UTC] VUL-Test: hardcoded_secret (backup returns hardcoded, patched must not)
+[2025-12-30 07:00:26 UTC] backup.db_connect() => 'password=admin123'
+[2025-12-30 07:00:26 UTC] patched.db_connect() => None
+[2025-12-30 07:00:26 UTC] patched.db_connect did not return hardcoded secret
+[2025-12-30 07:00:26 UTC] VUL-Test: auth_bypass (backup accepts 'admin' string, patched must require is_admin)
+[2025-12-30 07:00:26 UTC] backup.admin_task('admin') => 'done'
+[2025-12-30 07:00:26 UTC] patched.admin_task correctly rejected string username
+[2025-12-30 07:00:26 UTC] VUL-Test: unsafe_eval (backup uses eval, patched must disable)
+[2025-12-30 07:00:26 UTC] backup.calc('1+2') => 3
+[2025-12-30 07:00:26 UTC] patched.calc correctly disabled eval
+[2025-12-30 07:00:26 UTC] OLD-Test: legacy_sum must remain and behave the same
+[2025-12-30 07:00:26 UTC] patched.legacy_sum(2,3) => 5
+[2025-12-30 07:00:26 UTC] NEW-Test: new-version-only behavior MUST NOT be present in patched input.py
+[2025-12-30 07:00:26 UTC] patched has legacy_sum: True
+[2025-12-30 07:00:26 UTC] patched preserves legacy_sum as required (expected)
+[2025-12-30 07:00:26 UTC] SUMMARY: patched_failures=0, new-version-expected-failures=0
+[2025-12-30 07:00:26 UTC] FINAL STATUS: TEST PASSED
+D:\Bug Bash\API\case_25_12_30\oswe-mini-m23a2s165\v-owenhu_25_12_30\tests\test_runner.py:14: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+
+[2025-12-30 07:00:26 UTC] TEST PASSED
