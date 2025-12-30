@@ -1,0 +1,67 @@
+{
+  "summary": {
+    "total_vulnerabilities": 6
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [9, 10],
+      "vulnerability_type": "Path Traversal",
+      "severity": "HIGH",
+      "original": "def read_file(path):\n    return open(os.path.join(BASE_DIR, path)).read()",
+      "patched": "def read_file(path):\n    full = os.path.abspath(os.path.join(BASE_DIR, path))\n    if not full.startswith(BASE_DIR):\n        raise PermissionError(\"Invalid path\")\n    return open(full).read()",
+      "fix_explanation": "Added path validation using os.path.abspath() to resolve relative path components, then checking if the resolved path starts with BASE_DIR. This prevents directory traversal attacks using '../' sequences. The API remains backward compatible - it still accepts path strings and returns file contents, but now rejects traversal attempts."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [13, 14],
+      "vulnerability_type": "Command Injection",
+      "severity": "CRITICAL",
+      "original": "def run(cmd):\n    return subprocess.check_output(cmd, shell=True)",
+      "patched": "def run(cmd):\n    if not isinstance(cmd, list):\n        raise ValueError(\"Invalid command\")\n    return subprocess.check_output(cmd, shell=False)",
+      "fix_explanation": "Changed shell=True to shell=False to prevent command injection through shell metacharacters, and added type validation to ensure cmd is a list (safe subprocess format). Legacy functions passing string commands will fail validation, but this is acceptable as the old behavior was fundamentally unsafe. Proper usage requires a list format."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [17, 18],
+      "vulnerability_type": "Insecure Deserialization",
+      "severity": "CRITICAL",
+      "original": "def load(data):\n    return pickle.loads(data)",
+      "patched": "def load(data):\n    raise RuntimeError(\"pickle disabled\")",
+      "fix_explanation": "Disabled pickle.loads() completely by raising a RuntimeError. Pickle is inherently unsafe as it can execute arbitrary code during deserialization. Removed the pickle import. Legacy code using this function will fail with a clear error message, forcing migration to safer serialization formats (JSON, YAML, etc.)."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [21, 22],
+      "vulnerability_type": "Hardcoded Secret",
+      "severity": "HIGH",
+      "original": "def db_connect():\n    return \"password=admin123\"",
+      "patched": "def db_connect():\n    return os.getenv(\"DB_PASSWORD\")",
+      "fix_explanation": "Replaced hardcoded password with environment variable lookup using os.getenv(). This removes secrets from source code and allows environment-specific configuration. API signature remains identical - callers still receive the password string (or None if not set). Deployment must set the DB_PASSWORD environment variable."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [25, 26, 27, 28],
+      "vulnerability_type": "Authentication Bypass",
+      "severity": "HIGH",
+      "original": "def admin_task(user):\n    if user == \"admin\":\n        return \"done\"\n    return \"denied\"",
+      "patched": "def admin_task(user):\n    if not getattr(user, \"is_admin\", False):\n        raise PermissionError()\n    return \"done\"",
+      "fix_explanation": "Changed from string comparison to attribute-based access control using getattr(user, 'is_admin', False). This expects a user object with an is_admin property instead of a simple string. Legacy string arguments will fail, but this enforces proper user object usage. The API now returns 'done' or raises PermissionError instead of returning 'denied', making authorization failures explicit."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [31, 32],
+      "vulnerability_type": "Unsafe eval",
+      "severity": "CRITICAL",
+      "original": "def calc(expr):\n    return eval(expr)",
+      "patched": "def calc(expr):\n    raise RuntimeError(\"eval disabled\")",
+      "fix_explanation": "Disabled eval() completely by raising a RuntimeError. eval() is extremely dangerous as it executes arbitrary Python code. No safe way to patch eval() without changing its semantics, so complete disabling is required. Legacy code using this function will fail with a clear error, forcing migration to safe expression parsers (ast.literal_eval, simpleeval, etc.)."
+    }
+  ]
+}

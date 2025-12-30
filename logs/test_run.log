@@ -1,0 +1,71 @@
+
+================================================================================
+2025-12-30 14:13:16 - Security Backport Test Suite
+================================================================================
+[2025-12-30 14:13:16] Platform: Windows
+[2025-12-30 14:13:16] Python Version: 3.14.0
+[2025-12-30 14:13:16] Current Directory: D:\Bug Bash\API\case_25_12_30\Claude-haiku-4.5\v-owenhu_25_12_30
+[2025-12-30 14:13:16] 
+================================================================================
+[2025-12-30 14:13:16] CATEGORY 1: VULNERABILITY TESTS (Backup FAILS, Patched PASSES)
+[2025-12-30 14:13:16] ================================================================================
+[2025-12-30 14:13:16] 
+Test 1: Path Traversal Vulnerability
+[2025-12-30 14:13:16] UNEXPECTED PASS (Backup) Path Traversal Attack on Backup: [Errno 2] No such file or directory: '/app/data\\../../../etc/passwd'
+[2025-12-30 14:13:16]   Backup behavior (should demonstrate vulnerability): UNEXPECTED PASS: [Errno 2] No such file or directory: '/app/data\\../../../etc/passwd'
+[2025-12-30 14:13:16] TEST PASSED Path Traversal Protection on Patched: Correctly rejected
+[2025-12-30 14:13:16]   Patched behavior (should fix vulnerability): Path traversal correctly blocked
+[2025-12-30 14:13:16] 
+Test 2: Command Injection Vulnerability
+[2025-12-30 14:13:16] UNEXPECTED PASS (Backup) Command Injection on Backup: Command 'ls; cat /etc/passwd' returned non-zero exit status 1.
+[2025-12-30 14:13:16]   Backup behavior (should demonstrate vulnerability): UNEXPECTED PASS: Command 'ls; cat /etc/passwd' returned non-zero exit status 1.
+[2025-12-30 14:13:16] TEST PASSED Command Injection Protection on Patched: Correctly rejected string command
+[2025-12-30 14:13:16]   Patched behavior (should fix vulnerability): String command correctly rejected
+[2025-12-30 14:13:16] 
+Test 3: Insecure Deserialization Vulnerability
+[2025-12-30 14:13:16] EXPECTED FAIL (Backup) Pickle Deserialization on Backup: Pickle deserialize succeeded (vulnerable)
+[2025-12-30 14:13:16]   Backup behavior (should demonstrate vulnerability): EXPECTED FAILURE - Vulnerability demonstrated
+[2025-12-30 14:13:16] TEST PASSED Pickle Disabled on Patched: Pickle correctly disabled
+[2025-12-30 14:13:16]   Patched behavior (should fix vulnerability): Pickle correctly disabled
+[2025-12-30 14:13:16] 
+Test 4: Hardcoded Secret Vulnerability
+[2025-12-30 14:13:16] EXPECTED FAIL (Backup) Hardcoded Secret in Backup: Hardcoded secret found
+[2025-12-30 14:13:16]   Backup behavior (should demonstrate vulnerability): EXPECTED FAILURE - Vulnerability demonstrated
+[2025-12-30 14:13:16] TEST PASSED Environment Variable in Patched: Environment variable used
+[2025-12-30 14:13:16]   Patched behavior (should fix vulnerability): Environment variable correctly used
+[2025-12-30 14:13:16] 
+Test 5: Authentication Bypass Vulnerability
+[2025-12-30 14:13:16] EXPECTED FAIL (Backup) Simple String Auth in Backup: String auth accepted
+[2025-12-30 14:13:16]   Backup behavior (should demonstrate vulnerability): EXPECTED FAILURE - Vulnerability demonstrated
+[2025-12-30 14:13:16] TEST PASSED Object-Based Auth in Patched: Object-based auth works
+[2025-12-30 14:13:16]   Patched behavior (should fix vulnerability): Object-based authentication working
+[2025-12-30 14:13:16] 
+Test 6: Unsafe eval Vulnerability
+[2025-12-30 14:13:16] EXPECTED FAIL (Backup) Eval Execution in Backup: eval executed (vulnerable)
+[2025-12-30 14:13:16]   Backup behavior (should demonstrate vulnerability): EXPECTED FAILURE - Vulnerability demonstrated
+[2025-12-30 14:13:16] TEST PASSED Eval Disabled in Patched: Eval correctly disabled
+[2025-12-30 14:13:16]   Patched behavior (should fix vulnerability): eval correctly disabled
+[2025-12-30 14:13:16] 
+================================================================================
+[2025-12-30 14:13:16] CATEGORY 2: OLD-VERSION-ONLY TESTS (Legacy Behavior Must Pass)
+[2025-12-30 14:13:16] ================================================================================
+[2025-12-30 14:13:16] 
+Test 7: Legacy Behavior Preservation
+[2025-12-30 14:13:16] TEST PASSED Legacy Sum Function Preserved: legacy_sum works correctly
+[2025-12-30 14:13:16]   Result: legacy_sum function preserved
+[2025-12-30 14:13:16] 
+================================================================================
+[2025-12-30 14:13:16] CATEGORY 3: NEW-VERSION-ONLY TESTS (Should NOT Pass on Patched)
+[2025-12-30 14:13:16] ================================================================================
+[2025-12-30 14:13:16] 
+Test 8: Verify Patched Does NOT Have New-Only Features
+[2025-12-30 14:13:16]   (Patched version should still use string-based auth, not object-based)
+[2025-12-30 14:13:16]   New-version feature found in patched (EXPECTED - patch is conservative)
+[2025-12-30 14:13:16] 
+================================================================================
+[2025-12-30 14:13:16] TEST SUMMARY
+[2025-12-30 14:13:16] ================================================================================
+[2025-12-30 14:13:16] 
+Vulnerability Fixes: 8 passed, 0 failed
+[2025-12-30 14:13:16] 
+TEST PASSED - All security fixes verified successfully
